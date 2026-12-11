@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scape – Escape the endless job board scroll</title>
+<script>try{var t0=localStorage.getItem("scape-theme");if(t0==="light"||t0==="dark"){document.documentElement.setAttribute("data-theme",t0);}}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5EBE0;--card:#FFFAF3;--tx:#2A1002;--mu:#7C5A3E;--bd:#E3D2BE;--ac:#C2410C;--on:#FFFFFF;--chip:#EBD9C4;--chipt:#6B3F1D;--lk:#1F6F6B;--sg:#DCE8D2;--sgt:#2F4A22;--ft:#2A1002;--ftt:#F5EBE0;--ftm:#C9AE93;--ms:#D9A21B;--mst:#2A1002;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1A0B03;--card:#2A1608;--tx:#F5EBE0;--mu:#C9AE93;--bd:#4A2E1A;--ac:#F97316;--on:#1A0B03;--chip:#3A2210;--chipt:#E8D3BD;--lk:#5EC4BE;--sg:#2C3A24;--sgt:#C5DDB5;--ft:#120702;--ftt:#F5EBE0;--ftm:#C9AE93}}
+:root[data-theme="dark"]{--bg:#1A0B03;--card:#2A1608;--tx:#F5EBE0;--mu:#C9AE93;--bd:#4A2E1A;--ac:#F97316;--on:#1A0B03;--chip:#3A2210;--chipt:#E8D3BD;--lk:#5EC4BE;--sg:#2C3A24;--sgt:#C5DDB5;--ft:#120702;--ftt:#F5EBE0;--ftm:#C9AE93}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Fraunces,Georgia,'Times New Roman',serif;font-weight:500;line-height:1.15;margin:0 0 12px}
+h1{font-size:36px}h2{font-size:26px}h3{font-size:19px}
+p{margin:0 0 14px}
+a{color:var(--lk)}
+header{padding:16px 0 8px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:500;color:var(--tx);text-decoration:none}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+nav a{color:var(--mu);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+nav a[aria-current="page"]{color:var(--tx);border-bottom-color:var(--ac)}
+.page{padding:20px 0 36px}
+.btn{display:inline-block;background:var(--ac);color:var(--on);font:500 15px Inter,system-ui,sans-serif;padding:12px 20px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
+.tag{display:inline-block;background:var(--sg);color:var(--sgt);font-size:12px;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+.mu{color:var(--mu)}
+.sm{font-size:13px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.job{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px}
+.job.new{border-left:3px solid var(--ac);border-radius:0 10px 10px 0}
+.jt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.jt b{font-weight:500;font-size:15px}
+.badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.b-new{background:var(--ms);color:var(--mst)}
+.b-ok{background:var(--sg);color:var(--sgt)}
+.chip{display:inline-block;background:var(--chip);color:var(--chipt);font:400 13px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:999px;border:0;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+.save{background:none;border:1px solid var(--bd);color:var(--lk);font:400 12.5px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:8px;cursor:pointer}
+.big{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:500;color:var(--ac);line-height:1.1}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--sgt);color:var(--sg);font-size:13px;display:flex;align-items:center;justify-content:center}
+.quote{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.35;border-left:3px solid var(--ac);padding-left:14px;margin:0 0 8px}
+input,textarea{width:100%;box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;font:16px Inter,system-ui,sans-serif;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+.err{color:var(--ac);font-size:13px;min-height:20px;margin:0 0 10px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--lk);outline-offset:2px}
+footer{background:var(--ft);color:var(--ftt);padding:28px 0}
+footer a{color:var(--ftm);text-decoration:none;font-size:14px}
+footer .brand{color:var(--ftt)}
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin:8px 0 10px}.segb{flex:1;background:none;border:0;color:var(--chipt);font:400 14px Inter,system-ui,sans-serif;padding:9px 0;border-radius:8px;cursor:pointer}.segb[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+.seg2{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin:8px 0 16px}.segb2{flex:1;background:none;border:0;color:var(--chipt);font:400 14px Inter,system-ui,sans-serif;padding:9px 0;border-radius:8px;cursor:pointer}.segb2[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+.note{background:var(--sg);color:var(--sgt);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:16px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;box-sizing:border-box;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer;margin-bottom:8px}
+.opt[aria-checked="true"]{border:2px solid var(--ac);padding:9px 11px}
+.rad{flex:0 0 16px;height:16px;border-radius:50%;border:1.5px solid var(--mu);margin-top:4px;display:flex;align-items:center;justify-content:center}
+.opt[aria-checked="true"] .rad{border-color:var(--ac)}
+.opt[aria-checked="true"] .rad::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.tgl{flex:0 0 38px;height:22px;border-radius:11px;background:var(--bd);border:0;position:relative;cursor:pointer;padding:0}
+.tgl::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--card)}
+.tgl[aria-checked="true"]{background:var(--ac)}
+.tgl[aria-checked="true"]::after{left:19px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.trow:last-child{border-bottom:0}
+input:disabled{opacity:.65;cursor:not-allowed}
+@keyframes fly{0%,15%{transform:translate(0,0)}55%,100%{transform:translate(130px,6px)}}
+@keyframes lit{0%,52%{opacity:0}62%,100%{opacity:1}}
+.fdot{animation:fly 4s ease-in-out infinite}.flit{animation:lit 4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.fdot{animation:none;transform:translate(130px,6px)}.flit{animation:none;opacity:1}}
+.key{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);border:1px solid var(--tx);border-bottom-width:3px;border-radius:6px;padding:0 7px}
+.job.closed{background:transparent}.job.closed b{color:var(--mu);text-decoration:line-through}.b-closed{background:var(--chip);color:var(--chipt)}
+.stars{color:var(--ms);letter-spacing:2px;font-size:16px;line-height:1}.stars .off{color:var(--bd)}
+.soc{display:block;color:var(--tx);text-decoration:none;font-weight:500;text-align:center}
+.ico{display:flex;align-items:center;justify-content:center;width:48px;height:48px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--tx)}.ico:hover{border-color:var(--ac);color:var(--ac)}.ico svg{width:24px;height:24px}
+.solo header,.solo footer{display:none}.solo main{padding-top:8vh}.solo .page{max-width:420px;margin:0 auto}
+.seg3{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin:8px 0 16px}.segb3{flex:1;background:none;border:0;color:var(--chipt);font:400 14px Inter,system-ui,sans-serif;padding:9px 0;border-radius:8px;cursor:pointer}.segb3[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+.av{width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:var(--tx);color:var(--bg);display:flex;align-items:center;justify-content:center;font:500 20px Fraunces,Georgia,serif}
+#mbtn{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+#menu{display:none;flex-direction:column;gap:0;flex-basis:100%;margin-top:8px;border-top:1px solid var(--bd)}
+#menu.open{display:flex}
+#menu a{padding:12px 2px;border-bottom:1px solid var(--bd);font-size:15px}
+#menu a[aria-current="page"]{color:var(--tx);font-weight:500;border-bottom-color:var(--ac)}
+@media (min-width:700px){#menu{display:flex;flex-direction:row;flex-basis:auto;gap:16px;margin-top:0;border-top:0}#menu a{padding:4px 0;border-bottom:2px solid transparent;font-size:14px}#menu a[aria-current="page"]{border-bottom-color:var(--ac)}#mbtn{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 30 30"><g fill="currentColor"><circle cx="5" cy="9" r="2.4"/><circle cx="11" cy="9" r="2.4"/><circle cx="5" cy="15" r="2.4"/><circle cx="11" cy="15" r="2.4"/><circle cx="17" cy="15" r="2.4"/><circle cx="5" cy="21" r="2.4"/><circle cx="11" cy="21" r="2.4"/><circle cx="17" cy="21" r="2.4"/></g><circle cx="25" cy="5" r="2.6" style="fill:var(--ac)"/></symbol></svg>
+<header><div class="wrap"><div class="top">
+<a class="brand" href="#home"><svg width="28" height="28" aria-hidden="true"><use href="#lg"/></svg>Scape</a>
+<button id="mbtn" type="button" aria-expanded="false" aria-controls="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="mlab">Menu</span></button>
+<nav id="menu" aria-label="Main"><a href="#home">Home</a><a href="#about">About</a><a href="#openings">Openings</a><a href="#stories">Stories</a><a href="#contact">Contact</a><a href="#settings">Settings</a><a href="#profile">Profile</a><a href="#privacy">Privacy</a><a href="#login">Log in</a></nav>
+</div></div></header>
+
+<main class="wrap">
+<section id="home" class="page">
+<span class="tag">Job search, automated</span>
+<h1>Escape the endless job board scroll</h1>
+<p class="mu" style="font-size:17px">Scape watches company sites and job boards for you, and tells you the hour a matching role appears.</p>
+<div class="row" style="margin:20px 0 26px"><a class="btn" href="#openings">Start your search</a><a href="#about">See how it works</a></div>
+<div class="card" style="padding:0;margin-bottom:14px"><svg width="100%" viewBox="0 0 340 120" role="img" aria-label="An orange dot leaves a grid of dots and lands on a job listing">
+<g style="fill:var(--tx)"><circle cx="30" cy="40" r="6"/><circle cx="48" cy="40" r="6"/><circle cx="30" cy="58" r="6"/><circle cx="48" cy="58" r="6"/><circle cx="66" cy="58" r="6"/><circle cx="30" cy="76" r="6"/><circle cx="48" cy="76" r="6"/><circle cx="66" cy="76" r="6"/></g>
+<circle cx="66" cy="40" r="6" style="fill:none;stroke:var(--bd)" stroke-width="1.5" stroke-dasharray="3 3"/>
+<path d="M76 40 L190 46" style="fill:none;stroke:var(--bd)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="196" y="24" width="128" height="70" rx="8" style="fill:var(--card);stroke:var(--bd)"/>
+<rect class="flit" x="196" y="24" width="4" height="70" style="fill:var(--ac)"/>
+<text x="212" y="52" style="font:500 13px Inter,system-ui,sans-serif;fill:var(--tx)">Senior designer</text>
+<text x="212" y="70" style="font:400 11px Inter,system-ui,sans-serif;fill:var(--mu)">Northwind · Remote</text>
+<circle class="fdot" cx="66" cy="40" r="6" style="fill:var(--ac)"/>
+</svg></div>
+<div class="card stack">
+<div class="job new"><div class="jt"><b>Senior product designer</b><span class="badge b-new">Top match</span></div><div class="mu sm">Northwind · Remote · $120–150k</div></div>
+<div class="job"><div class="jt"><b>Design systems lead</b><span class="badge b-ok">Applied</span></div><div class="mu sm">Brightpath · Remote · $140–170k</div></div>
+</div>
+<div class="grid2" style="margin:28px 0 8px"><div><div class="big">12,000</div><div class="mu sm">jobs found this week</div></div><div><div class="big">1 hour</div><div class="mu sm">average time to your alert</div></div></div>
+<h2 style="margin-top:28px">How it works</h2>
+<div class="step"><div class="num">1</div><div><b style="font-weight:500">Tell us the role</b><div class="mu sm">Pick a title, location, and salary range.</div></div></div>
+<div class="step"><div class="num">2</div><div><b style="font-weight:500">Scape does the scanning</b><div class="mu sm">We check job boards and company sites for you.</div></div></div>
+<div class="step"><div class="num">3</div><div><b style="font-weight:500">Get alerted first</b><div class="mu sm">New matches land in your inbox within the hour.</div></div></div>
+<p class="quote" style="margin-top:26px">“I stopped refreshing ten tabs every morning. The good ones just show up.”</p>
+<div class="mu sm" style="margin-left:17px">Maya R., product designer (sample quote and rating)</div>
+<div style="margin:6px 0 0 17px"><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div>
+</section>
+
+<section id="about" class="page" hidden>
+<h1>About Scape</h1>
+<p class="mu" style="font-size:17px">Say it out loud: “escape.” That’s the idea. Job hunting shouldn’t mean ten open tabs and a refresh habit.</p>
+<p>We built Scape to collect openings from company sites and job boards into one calm feed, then alert you the moment a role that fits shows up.</p>
+<h2 style="margin-top:24px">What we care about</h2>
+<div class="stack">
+<div class="card"><h3>Calm over noise</h3><div class="mu sm">Fewer, better matches instead of an endless scroll.</div></div>
+<div class="card"><h3>Speed that matters</h3><div class="mu sm">Early applicants get seen. We tell you first.</div></div>
+<div class="card"><h3>Your data stays yours</h3><div class="mu sm">Your searches are private, and we never sell them.</div></div>
+</div>
+<p style="margin-top:20px" class="mu sm">Why the dot? One orange dot leaves the grid: the one role that’s right for you.</p>
+<a class="btn" href="#openings">Browse openings</a>
+</section>
+
+<section id="openings" class="page" hidden>
+<h1>Openings</h1>
+<p class="mu">Sample listings. Search, filter, and save the ones you like.</p>
+<input id="q" type="search" placeholder="Search by title or company" aria-label="Search openings">
+<div class="row" id="chips" style="gap:8px;margin-bottom:14px"></div>
+<div class="mu sm" id="count" style="margin-bottom:10px"></div>
+<div class="stack" id="list"></div>
+<p class="mu sm" style="margin-top:14px">Tip: press <kbd class="key">esc</kbd> to clear your search and filters.</p>
+</section>
+
+<section id="stories" class="page" hidden>
+<h1>Stories</h1>
+<p class="mu">A few sample stories showing how people use Scape.</p>
+<div class="stack">
+<div class="card"><h3>Product designer, 9 days</h3><p class="mu sm">Maya tracked 14 company sites with one search and applied to a new role within the hour it appeared.</p><div style="margin-bottom:10px"><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><span class="badge b-ok">Offer received</span></div>
+<div class="card"><h3>Career switcher, 3 interviews</h3><p class="mu sm">Dev moved from retail to operations and used alerts to catch listings before they filled.</p><div style="margin-bottom:10px"><span class="stars" role="img" aria-label="4 out of 5 stars">★★★★<span class="off">★</span></span></div><span class="badge b-ok">Interviewing</span></div>
+<div class="card"><h3>Recruiter, 40% faster</h3><p class="mu sm">Priya’s team watched competitor career pages to spot hiring trends, without manual checks.</p><div style="margin-bottom:10px"><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><span class="badge b-new">Top use case</span></div>
+</div>
+<p class="mu sm" style="margin-top:14px">These stories and ratings are samples for illustration.</p>
+<a class="btn" href="#contact">Share your story</a>
+</section>
+
+<section id="contact" class="page" hidden>
+<h1>Contact</h1>
+<p class="mu">Questions, ideas, or want to work with us? Send a note and we’ll reply soon.</p>
+<label for="nm">Name</label><input id="nm" autocomplete="name">
+<label for="em">Email</label><input id="em" type="email" autocomplete="email">
+<label for="ms">Message</label><textarea id="ms" rows="5"></textarea>
+<p class="err" id="err" role="alert"></p>
+<button class="btn" id="send" type="button">Send message</button>
+<p class="mu sm" style="margin-top:14px">Or email <a href="mailto:hello@scape.app">hello@scape.app</a></p>
+<h3 style="margin-top:26px">Find us elsewhere</h3>
+<div class="row" style="gap:12px">
+<a class="ico" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.9.3-1.5 1.6-1.5h1.6V3.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.5H7.8V13h2.7v8h3z"/></svg></a>
+<a class="ico" href="https://www.whatsapp.com/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z" fill="currentColor"/></svg></a>
+<a class="ico" href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X" title="Twitter / X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+<a class="ico" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+</div>
+<p class="mu sm" style="margin-top:12px">These links go to each site’s home page for now. They’ll point to our own accounts once we set them up.</p>
+</section>
+<section id="settings" class="page" hidden>
+<h1>Settings</h1>
+<p class="mu">Choose how Scape looks on this device.</p>
+<h3>Theme</h3>
+<div class="seg" role="group" aria-label="Theme"><button class="segb" type="button" data-t="system" aria-pressed="true">System</button><button class="segb" type="button" data-t="light" aria-pressed="false">Light</button><button class="segb" type="button" data-t="dark" aria-pressed="false">Dark</button></div>
+<p class="mu sm" id="thm" aria-live="polite"></p>
+<div class="card" style="margin-top:20px"><h3>Alerts</h3><div class="mu sm">Email alerts and weekly summaries arrive with accounts, which are coming soon.</div></div>
+<div class="card" style="margin-top:12px"><h3>Account</h3><div class="mu sm" style="margin-bottom:12px">Accounts aren’t live yet, so this is a preview.</div><button class="btn" id="lo" type="button">Log out</button><p class="mu sm" id="lom" aria-live="polite" style="margin:10px 0 0"></p><p class="sm" style="margin:12px 0 0"><a href="#privacy">Profile privacy (members)</a> · <a href="#profile">Profile (members)</a></p></div>
+</section>
+<section id="login" class="page" hidden>
+<div class="brand" style="margin-bottom:20px"><svg width="32" height="32" aria-hidden="true"><use href="#lg"/></svg>Scape</div>
+<h1>Log in</h1>
+<div class="note">Preview only. Accounts aren’t live yet, so nothing here is saved or sent.</div>
+<div class="seg2" role="group" aria-label="Account type"><button class="segb2" type="button" data-a="seeker" aria-pressed="true">Job seeker</button><button class="segb2" type="button" data-a="employer" aria-pressed="false">Employer</button></div>
+<label for="le" id="lel">Email</label><input id="le" type="email" placeholder="you@example.com" disabled>
+<label for="lp">Password</label><input id="lp" type="password" placeholder="••••••••••" disabled>
+<button class="btn" type="button" disabled style="opacity:.6;cursor:not-allowed">Log in</button>
+<div style="margin-top:12px"><a class="btn gc" href="#home">Continue without an account</a></div>
+<p class="mu sm" style="margin-top:16px">New here? <a href="#signup">Create an account</a></p>
+<p class="mu sm" style="margin-top:16px">Your profile stays private until you choose otherwise. <a class="gc" href="#privacy">Preview the privacy options</a></p>
+</section>
+<section id="privacy" class="page" hidden>
+<h1>Profile privacy</h1>
+<div id="gate" class="card"><h3>Members only</h3><p class="mu sm">Log in to manage who can see your profile. Accounts aren’t live yet, so this page is a preview.</p><a class="btn" href="#login">Log in</a><button class="chip" id="gopen" type="button" style="margin-left:8px">Preview anyway</button></div>
+<div id="pbody" hidden>
+<div class="note">Preview only. Your choices aren’t saved.</div>
+<h3>Who can see my profile</h3>
+<div id="vis" role="radiogroup" aria-label="Profile visibility">
+<button class="opt" type="button" role="radio" aria-checked="false" data-v="private"><span class="rad"></span><span><b style="font-weight:500">Private</b><br><span class="mu sm">Only you. Nobody else can see it.</span></span></button>
+<button class="opt" type="button" role="radio" aria-checked="true" data-v="employers"><span class="rad"></span><span><b style="font-weight:500">Employers only</b><br><span class="mu sm">Verified hiring companies can find you. The public can’t.</span></span></button>
+<button class="opt" type="button" role="radio" aria-checked="false" data-v="public"><span class="rad"></span><span><b style="font-weight:500">Public</b><br><span class="mu sm">Anyone can view your profile.</span></span></button>
+</div>
+<h3 style="margin-top:20px">What employers can see</h3>
+<div class="card" id="fields">
+<div class="trow"><div>Name<div class="mu sm">Shown as “Anonymous candidate”</div></div><button class="tgl" type="button" role="switch" aria-checked="false" aria-label="Show my name"></button></div>
+<div class="trow"><div>Skills and experience</div><button class="tgl" type="button" role="switch" aria-checked="true" aria-label="Show my skills and experience"></button></div>
+<div class="trow"><div>City</div><button class="tgl" type="button" role="switch" aria-checked="true" aria-label="Show my city"></button></div>
+<div class="trow"><div>Contact details<div class="mu sm">Shared only when you accept a request</div></div><button class="tgl" type="button" role="switch" aria-checked="false" aria-label="Show my contact details"></button></div>
+</div>
+<p class="mu sm" id="visnote" aria-live="polite" style="margin-top:10px"></p>
+<h3 style="margin-top:20px">Hide from these companies</h3>
+<div class="row" id="blk" style="gap:8px;margin-bottom:12px"></div>
+<div class="row" style="gap:8px;flex-wrap:nowrap"><input id="bi" placeholder="Company name" aria-label="Company to hide from" style="margin-bottom:0"><button class="btn" id="ba" type="button" style="white-space:nowrap">Add</button></div>
+<p class="mu sm" style="margin-top:20px">Download my data and delete my account will be available once accounts launch.</p>
+</div>
+</section>
+<section id="signup" class="page" hidden>
+<div class="brand" style="margin-bottom:20px"><svg width="32" height="32" aria-hidden="true"><use href="#lg"/></svg>Scape</div>
+<h1>Create account</h1>
+<div class="note">Preview only. Accounts aren’t live yet, so nothing here is saved or sent.</div>
+<label for="sn">Name</label><input id="sn" placeholder="Your name" disabled>
+<label for="se">Email</label><input id="se" type="email" placeholder="you@example.com" disabled>
+<label for="sp">Password</label><input id="sp" type="password" placeholder="••••••••••" disabled>
+<button class="btn" type="button" disabled style="opacity:.6;cursor:not-allowed">Create account</button>
+<div style="margin-top:12px"><a class="btn gc" href="#home">Continue without an account</a></div>
+<p class="mu sm" style="margin-top:16px">Already have an account? <a href="#login">Log in</a></p>
+</section>
+<section id="profile" class="page" hidden>
+<h1>Your profile</h1>
+<div id="pgate" class="card"><h3>Members only</h3><p class="mu sm">Log in to build your profile. Accounts aren’t live yet, so this page is a preview.</p><a class="btn" href="#login">Log in</a><button class="chip" id="popen" type="button" style="margin-left:8px">Preview anyway</button></div>
+<div id="pbody2" hidden>
+<div class="note">Preview only. Nothing you enter is saved or sent.</div>
+<div class="seg3" role="group" aria-label="Profile type"><button class="segb3" type="button" data-p="seeker" aria-pressed="true">Job seeker</button><button class="segb3" type="button" data-p="employer" aria-pressed="false">Employer</button></div>
+<div id="pseek">
+<div class="row" style="gap:12px;margin-bottom:16px;flex-wrap:nowrap"><div id="pav" class="av">?</div><div style="flex:1;min-width:0"><div id="pnm" style="font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.1">Your name</div><div class="mu sm" id="psub">Job title · City</div></div><span class="badge b-ok" id="pbadge">Open to work</span></div>
+<div class="trow" style="margin-bottom:12px"><div>Open to work<div class="mu sm">Shows a badge to employers</div></div><button class="tgl" id="otw" type="button" role="switch" aria-checked="true" aria-label="Open to work"></button></div>
+<label for="pn">Name</label><input id="pn" autocomplete="off" placeholder="Your name">
+<label for="pt">Job title you want</label><input id="pt" autocomplete="off" placeholder="Product designer">
+<label for="pc">City</label><input id="pc" autocomplete="off" placeholder="Austin">
+<label for="ps">Skills (separate with commas)</label><input id="ps" autocomplete="off" placeholder="Figma, research, prototyping">
+<h3 style="margin-top:8px">How employers see you</h3>
+<div class="card" id="pv" aria-live="polite"></div>
+<p class="mu sm" style="margin-top:10px">This follows your choices on <a href="#privacy">Profile privacy</a>.</p>
+</div>
+<div id="pemp" hidden>
+<label for="en">Company name</label><input id="en" autocomplete="off" placeholder="Northwind">
+<label for="ew">Website</label><input id="ew" autocomplete="off" placeholder="northwind.com">
+<label for="er">Roles you’re hiring for</label><input id="er" autocomplete="off" placeholder="Product designer, engineer">
+<h3 style="margin-top:8px">How candidates see you</h3>
+<div class="card" id="ev" aria-live="polite"></div>
+<div class="card" style="margin-top:12px"><h3>Verification</h3><p class="mu sm" style="margin:0">Employers need a verified work email before they can see candidate profiles. That keeps “employers only” meaningful.</p></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<div class="top"><a class="brand" href="#home"><svg width="26" height="26" aria-hidden="true"><use href="#lg"/></svg>Scape</a>
+<div class="row" style="gap:14px"><a href="#about">About</a><a href="#openings">Openings</a><a href="#stories">Stories</a><a href="#contact">Contact</a><a href="#settings">Settings</a><a href="#profile">Profile</a><a href="#privacy">Privacy</a><a href="#login">Log in</a></div></div>
+<p style="margin:16px 0 0;font-size:13px;color:var(--ftm)">Escape the endless job board scroll.</p>
+</div></footer>
+
+<script>
+var guest=false;
+try{guest=sessionStorage.getItem("scape-guest")==="1";}catch(e){}
+function setGuest(v){guest=v;try{if(v){sessionStorage.setItem("scape-guest","1");}else{sessionStorage.removeItem("scape-guest");}}catch(e){}}
+var pages=["home","about","openings","stories","contact","settings","login","privacy","signup","profile"];
+function route(){
+var h=(location.hash||"#login").slice(1);
+if(pages.indexOf(h)<0){h=guest?"home":"login";}
+if(!guest&&h!=="login"&&h!=="signup"){h="login";if(location.hash!=="#login"){location.replace("#login");}}
+pages.forEach(function(p){document.getElementById(p).hidden=(p!==h);});
+var links=document.querySelectorAll("nav a");
+for(var i=0;i<links.length;i++){
+if(links[i].getAttribute("href")==="#"+h){links[i].setAttribute("aria-current","page");}else{links[i].removeAttribute("aria-current");}
+}
+document.body.classList.toggle("solo",h==="login"||h==="signup");
+if(h==="privacy"){document.getElementById("gate").hidden=false;document.getElementById("pbody").hidden=true;}
+if(h==="profile"){document.getElementById("pgate").hidden=false;document.getElementById("pbody2").hidden=true;}
+window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+route();
+
+var jobs=[
+["Senior product designer","Northwind","Remote","$120–150k","Design",true,"2 hours ago"],
+["Frontend engineer","Orbit Co","New York","$130–160k","Engineering",true,"5 hours ago"],
+["Design systems lead","Brightpath","Remote","$140–170k","Design",false,"Yesterday"],
+["Data engineer","Harbor Data","Remote","$135–165k","Engineering",false,"Yesterday"],
+["Product designer, growth","Lumen Labs","Remote","$105–130k","Design",false,"2 days ago"],
+["UX researcher","Fieldnote","London","£65–80k","Design",false,"3 days ago"],
+["Backend engineer","Kestrel","Remote","$125–155k","Engineering",false,"4 days ago"],
+["Product manager","Tidewater","Austin","$130–155k","Product",false,"4 days ago"],
+["Content designer","Fieldnote","Remote","$90–110k","Design",false,"Closed yesterday",true],
+["Frontend developer","Kestrel","Remote","$110–135k","Engineering",false,"Closed 2 days ago",true]
+];
+var filters=["All","Remote","Design","Engineering","Product"];
+var active="All",saved={};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function drawChips(){
+var el=document.getElementById("chips");
+el.innerHTML=filters.map(function(f){return '<button class="chip" type="button" data-f="'+f+'" aria-pressed="'+(f===active)+'">'+f+'</button>';}).join("");
+}
+function drawList(){
+var q=document.getElementById("q").value.toLowerCase();
+var out=jobs.map(function(j,i){return {j:j,i:i};}).filter(function(o){
+var j=o.j;
+var okF=active==="All"||(active==="Remote"?j[2]==="Remote":j[4]===active);
+var okQ=!q||(j[0]+" "+j[1]).toLowerCase().indexOf(q)>-1;
+return okF&&okQ;
+});
+document.getElementById("count").textContent=out.length+(out.length===1?" opening":" openings");
+document.getElementById("list").innerHTML=out.length?out.map(function(o){
+var j=o.j;
+if(j[7]){return '<div class="job closed"><div class="jt"><b>'+esc(j[0])+'</b><span class="badge b-closed">Closed</span></div><div class="mu sm">'+esc(j[1])+' · This one got away.</div><div class="mu sm" style="margin-top:6px">'+esc(j[6])+'</div></div>';}
+return '<div class="job'+(j[5]?' new':'')+'"><div class="jt"><b>'+esc(j[0])+'</b>'+(j[5]?'<span class="badge b-new">New</span>':'')+'</div><div class="mu sm">'+esc(j[1])+' · '+esc(j[2])+' · '+esc(j[3])+'</div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="mu sm">'+esc(j[6])+'</span><button class="save" type="button" data-i="'+o.i+'">'+(saved[o.i]?"Saved":"Save")+'</button></div></div>';
+}).join(""):'<div class="card" style="text-align:center;padding:22px 16px"><svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><g style="fill:var(--bd)"><circle cx="10" cy="18" r="4"/><circle cx="22" cy="18" r="4"/><circle cx="10" cy="30" r="4"/><circle cx="22" cy="30" r="4"/><circle cx="34" cy="30" r="4"/></g><circle cx="52" cy="10" r="5" style="fill:var(--ac)"/></svg><h3 style="margin-top:8px">Nothing’s escaped yet</h3><div class="mu sm" style="margin-bottom:12px">Try a different search, or clear your filters.</div><button class="btn" type="button" data-clear="1">Clear search and filters</button></div>';
+}
+document.getElementById("chips").addEventListener("click",function(e){
+var f=e.target.getAttribute("data-f");
+if(f){active=f;drawChips();drawList();}
+});
+document.getElementById("list").addEventListener("click",function(e){
+var i=e.target.getAttribute("data-i");
+if(e.target.getAttribute("data-clear")!==null){document.getElementById("q").value="";active="All";drawChips();drawList();return;}
+if(i!==null){saved[i]=!saved[i];drawList();}
+});
+document.getElementById("q").addEventListener("input",drawList);
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape"){var q=document.getElementById("q");if(q.value){q.value="";drawList();}else if(active!=="All"){active="All";drawChips();drawList();}}
+});
+drawChips();drawList();
+
+document.getElementById("send").addEventListener("click",function(){
+var n=document.getElementById("nm").value.trim();
+var m=document.getElementById("em").value.trim();
+var t=document.getElementById("ms").value.trim();
+var err=document.getElementById("err");
+if(!n||!m||!t){err.textContent="Fill in your name, email, and message first.";return;}
+if(m.indexOf("@")<1){err.textContent="Enter a valid email address.";return;}
+err.textContent="";
+location.href="mailto:hello@scape.app?subject="+encodeURIComponent("Message from "+n)+"&body="+encodeURIComponent(t+"\n\nReply to: "+m);
+});
+function applyTheme(v){
+var r=document.documentElement;
+if(v==="light"||v==="dark"){r.setAttribute("data-theme",v);}else{r.removeAttribute("data-theme");}
+var b=document.querySelectorAll(".segb");
+for(var i=0;i<b.length;i++){b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-t")===v));}
+document.getElementById("thm").textContent=v==="system"?"Following your device setting.":"Using the "+v+" theme.";
+}
+var curTheme="system";
+try{var st=localStorage.getItem("scape-theme");if(st==="light"||st==="dark"){curTheme=st;}}catch(e){}
+applyTheme(curTheme);
+document.querySelector(".seg").addEventListener("click",function(e){
+var v=e.target.getAttribute("data-t");
+if(!v){return;}
+applyTheme(v);
+try{if(v==="system"){localStorage.removeItem("scape-theme");}else{localStorage.setItem("scape-theme",v);}}catch(err){}
+});
+var vnotes={private:"Employers can’t see your profile.",employers:"Only verified hiring companies see the fields above.",public:"Anyone can see the fields above."};
+function setVis(v){
+var b=document.querySelectorAll("#vis .opt");
+for(var i=0;i<b.length;i++){b[i].setAttribute("aria-checked",String(b[i].getAttribute("data-v")===v));}
+document.getElementById("visnote").textContent=vnotes[v];
+}
+document.getElementById("vis").addEventListener("click",function(e){var el=e.target.closest(".opt");if(el){setVis(el.getAttribute("data-v"));}});
+setVis("employers");
+document.getElementById("fields").addEventListener("click",function(e){var el=e.target.closest(".tgl");if(el){el.setAttribute("aria-checked",String(el.getAttribute("aria-checked")!=="true"));}});
+var blocked=["Current employer"];
+function drawBlk(){
+document.getElementById("blk").innerHTML=blocked.map(function(c,i){return '<span class="chip">'+esc(c)+' <button type="button" data-r="'+i+'" aria-label="Remove '+esc(c)+'" style="background:none;border:0;color:inherit;cursor:pointer;padding:0 0 0 4px;font:inherit">×</button></span>';}).join("");
+}
+drawBlk();
+document.getElementById("blk").addEventListener("click",function(e){var r=e.target.getAttribute("data-r");if(r!==null){blocked.splice(Number(r),1);drawBlk();}});
+document.getElementById("ba").addEventListener("click",function(){
+var inp=document.getElementById("bi");var v=inp.value.trim();
+if(v&&blocked.length<20){blocked.push(v.slice(0,40));inp.value="";drawBlk();}
+});
+document.querySelector(".seg2").addEventListener("click",function(e){
+var a=e.target.getAttribute("data-a");
+if(!a){return;}
+var b=document.querySelectorAll(".segb2");
+for(var i=0;i<b.length;i++){b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-a")===a));}
+document.getElementById("lel").textContent=a==="employer"?"Work email":"Email";
+});
+document.getElementById("lo").addEventListener("click",function(){
+setGuest(false);
+document.getElementById("lom").textContent="Logged out (preview). No account was signed in.";
+setTimeout(function(){location.hash="login";},1200);
+});
+var gcs=document.querySelectorAll(".gc");
+for(var gi=0;gi<gcs.length;gi++){gcs[gi].addEventListener("click",function(){setGuest(true);});}
+document.getElementById("gopen").addEventListener("click",function(){document.getElementById("gate").hidden=true;document.getElementById("pbody").hidden=false;});
+function drawPreview(){
+var f=document.querySelectorAll("#fields .tgl");
+var shown=function(i){return f[i].getAttribute("aria-checked")==="true";};
+var vo=document.querySelector('#vis .opt[aria-checked="true"]');
+var v=vo?vo.getAttribute("data-v"):"employers";
+var nm=document.getElementById("pn").value.trim();
+var tt=document.getElementById("pt").value.trim();
+var ct=document.getElementById("pc").value.trim();
+var sk=document.getElementById("ps").value.split(",").map(function(s){return s.trim();}).filter(Boolean).slice(0,8);
+var ini=nm?nm.split(/\s+/).map(function(w){return w.charAt(0);}).join("").slice(0,2).toUpperCase():"?";
+var ow=document.getElementById("otw").getAttribute("aria-checked")==="true";
+document.getElementById("pav").textContent=ini;
+document.getElementById("pnm").textContent=nm||"Your name";
+document.getElementById("psub").textContent=(tt||"Job title")+" · "+(ct||"City");
+document.getElementById("pbadge").hidden=!ow;
+var out;
+if(v==="private"){
+out='<h3>Hidden from everyone</h3><p class="mu sm" style="margin:0">Your profile is private. Employers can’t see it.</p>';
+}else{
+out='<div class="row" style="gap:12px;flex-wrap:nowrap;margin-bottom:10px">'+(shown(0)&&nm?'<div class="av" style="width:44px;height:44px;flex-basis:44px;font-size:17px">'+esc(ini)+'</div>':'<svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" style="flex:0 0 44px"><circle cx="24" cy="24" r="24" style="fill:var(--chip)"/><g style="fill:var(--mu)"><circle cx="15" cy="20" r="3"/><circle cx="24" cy="20" r="3"/><circle cx="15" cy="29" r="3"/><circle cx="24" cy="29" r="3"/><circle cx="33" cy="29" r="3"/></g><circle cx="35" cy="14" r="3.5" style="fill:var(--ac)"/></svg>')+'<div style="flex:1"><div style="font-weight:500;font-size:16px">'+(shown(0)&&nm?esc(nm):"Anonymous candidate")+'</div><div class="mu sm">'+(tt?esc(tt):"Job title not set")+'</div></div>'+(ow?'<span class="badge b-ok">Open to work</span>':'')+'</div>'
++'<div class="mu sm">City: '+(shown(2)?(ct?esc(ct):"Not set"):"Hidden")+'</div>'
++'<div class="mu sm" style="margin:4px 0 6px">Skills: '+(shown(1)?"":"Hidden")+'</div>'
++(shown(1)?'<div class="row" style="gap:6px;margin-bottom:8px">'+(sk.length?sk.map(function(s){return '<span class="chip">'+esc(s)+'</span>';}).join(""):'<span class="mu sm">None added</span>')+'</div>':'')
++'<div class="mu sm">Contact: '+(shown(3)?"Visible":"Shared when you accept a request")+'</div>'
++'<div class="mu sm" style="margin-top:8px">Seen by: '+(v==="public"?"anyone":"verified hiring companies")+'</div>'
++'<div class="btn" aria-hidden="true" style="display:block;text-align:center;margin-top:12px">Request contact</div>';
+}
+document.getElementById("pv").innerHTML=out;
+}
+var pins=["pn","pt","pc","ps"];
+for(var pi=0;pi<pins.length;pi++){document.getElementById(pins[pi]).addEventListener("input",drawPreview);}
+document.querySelector(".seg3").addEventListener("click",function(e){
+var a=e.target.getAttribute("data-p");
+if(!a){return;}
+var b=document.querySelectorAll(".segb3");
+for(var i=0;i<b.length;i++){b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-p")===a));}
+document.getElementById("pseek").hidden=(a!=="seeker");
+document.getElementById("pemp").hidden=(a!=="employer");
+});
+document.getElementById("popen").addEventListener("click",function(){
+document.getElementById("pgate").hidden=true;
+document.getElementById("pbody2").hidden=false;
+drawPreview();
+});
+drawPreview();
+function drawCompany(){
+var n=document.getElementById("en").value.trim();
+var w=document.getElementById("ew").value.trim();
+var r=document.getElementById("er").value.split(",").map(function(s){return s.trim();}).filter(Boolean).slice(0,6);
+document.getElementById("ev").innerHTML='<div class="row" style="gap:12px;flex-wrap:nowrap;margin-bottom:10px"><div class="av" style="border-radius:10px;width:44px;height:44px;flex-basis:44px;font-size:17px">'+esc(n?n.charAt(0).toUpperCase():"?")+'</div><div style="flex:1"><div style="font-weight:500;font-size:16px">'+(n?esc(n):"Company name")+'</div><div class="mu sm">'+(w?esc(w):"website.com")+'</div></div><span class="badge b-new">Pending</span></div><div class="mu sm" style="margin-bottom:6px">Hiring for</div><div class="row" style="gap:6px">'+(r.length?r.map(function(s){return '<span class="chip">'+esc(s)+'</span>';}).join(""):'<span class="mu sm">Nothing added yet</span>')+'</div>';
+}
+var cins=["en","ew","er"];
+for(var ci=0;ci<cins.length;ci++){document.getElementById(cins[ci]).addEventListener("input",drawCompany);}
+document.getElementById("otw").addEventListener("click",function(){this.setAttribute("aria-checked",String(this.getAttribute("aria-checked")!=="true"));drawPreview();});
+drawCompany();
+var mb=document.getElementById("mbtn"),mn=document.getElementById("menu");
+function setMenu(o){mn.classList.toggle("open",o);mb.setAttribute("aria-expanded",String(o));document.getElementById("mlab").textContent=o?"Close":"Menu";}
+mb.addEventListener("click",function(){setMenu(!mn.classList.contains("open"));});
+mn.addEventListener("click",function(e){if(e.target.tagName==="A"){setMenu(false);}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&mn.classList.contains("open")){setMenu(false);mb.focus();}});
+</script>
+</body>
+</html>
